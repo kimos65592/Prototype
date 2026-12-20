@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خشبك ماركت | متجر الأخشاب والأبواب الجاهزة والتفصيل</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #eaeded;
+            overflow-x: hidden;
+        }
+        /* خامات خشبية مولدة برمجياً */
+        .wood-oak { background: repeating-linear-gradient(90deg, #d4a373 0px, #c8935e 8px, #dfb183 16px, #bc854e 24px); }
+        .wood-walnut { background: repeating-linear-gradient(90deg, #4a3222 0px, #3b2618 10px, #583c2a 20px, #321f13 30px); }
+        .wood-mdf { background: radial-gradient(circle at 20% 30%, #c9a679 0%, #b89263 50%, #a88152 100%); }
+        .wood-pine { background: repeating-linear-gradient(88deg, #f3d5a5 0px, #eac48b 12px, #f7dfb8 24px, #dfb475 36px); }
+        .wood-beech { background: repeating-linear-gradient(92deg, #d99b78 0px, #cc8a65 9px, #e3a988 18px, #c27e58 27px); }
+        .wood-marine { background: repeating-linear-gradient(90deg, #8c4a32 0px, #753b26 11px, #9e563c 22px, #683320 33px); }
+
+        .card-hover {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 30px -10px rgba(0, 0, 0, 0.12);
+        }
+        .fade-in { animation: fadeIn 0.28s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+    <!-- 1. الهيدر الرئيسي بأسلوب أمازون -->
+    <header class="bg-[#131921] text-white sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- الشعار -->
+            <div onclick="resetFilters()" class="flex items-center gap-2.5 cursor-pointer">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-xl shadow">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight leading-none">خشبـك <span class="text-amber-400">ماركت</span></h1>
+                    <span class="text-[11px] text-slate-400">أخشاب وأبواب جاهزة وتفصيل</span>
+                </div>
+            </div>
+
+            <!-- التوصيل -->
+            <div class="hidden lg:flex items-center gap-2 text-xs text-slate-300 border-r border-slate-700 pr-3">
+                <i class="fa-solid fa-location-dot text-amber-400 text-sm"></i>
+                <div>
+                    <span class="block text-[10px] text-slate-400">التوصيل إلى</span>
+                    <span class="font-bold text-white">القاهرة الجديدة وجميع المحافظات</span>
+                </div>
+            </div>
+
+            <!-- شريط البحث الذكي -->
+            <div class="flex-1 max-w-2xl order-3 md:order-2 w-full">
+                <div class="flex rounded-xl overflow-hidden bg-white ring-2 ring-transparent focus-within:ring-amber-400 shadow-inner">
+                    <select id="header-cat-select" onchange="setCategory(this.value)" class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 sm:px-3 border-l border-slate-200 outline-none">
+                        <option value="الكل">الكل</option>
+                        <option value="أبواب خشب">أبواب خشب</option>
+                        <option value="MDF">MDF</option>
+                        <option value="كونتر">كونتر</option>
+                        <option value="أخشاب طبيعية">أخشاب طبيعية</option>
+                    </select>
+                    <input id="search-input" type="text" oninput="handleSearch(this.value)"
+                        placeholder="ابحث عن باب شقة، باب غرفة، MDF، كونتر، زان..."
+                        class="w-full px-3.5 py-2.5 text-sm text-slate-900 outline-none">
+                    <button onclick="renderProducts()" class="bg-[#febd69] hover:bg-[#f3a847] text-slate-900 px-4 sm:px-5 font-bold transition">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- أزرار متابعة الطلب + السلة -->
+            <div class="flex items-center gap-2 order-2 md:order-3">
+                <button onclick="openTrackModal()" class="hidden sm:flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-truck-fast text-emerald-400"></i>
+                    <span>تتبع طلبك</span>
+                </button>
+
+                <button onclick="toggleCart()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl border border-slate-700 transition">
+                    <div class="relative">
+                        <i class="fa-solid fa-cart-shopping text-lg text-amber-400"></i>
+                        <span id="header-cart-badge" class="absolute -top-2 -right-2 bg-amber-500 text-slate-950 text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                    </div>
+                    <span class="text-xs font-bold hidden sm:inline">السلة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط الفئات والروابط السريعة -->
+        <nav class="bg-[#232f3e] text-white px-3 sm:px-4 py-2 text-xs font-bold overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex items-center gap-2 sm:gap-4 whitespace-nowrap">
+                <div id="category-pills" class="flex items-center gap-1.5 sm:gap-2"></div>
+                <span class="text-slate-600">|</span>
+                <button onclick="openCustomDoorModal()" class="text-amber-300 hover:text-amber-200 flex items-center gap-1.5 bg-amber-500/15 border border-amber-400/30 px-3 py-1 rounded-lg transition">
+                    <i class="fa-solid fa-ruler-combined"></i>
+                    <span>فصّل بابك حسب مقاسك</span>
+                </button>
+                <span class="mr-auto text-emerald-400 hidden md:flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>دفع آمن: فيزا • ماستركارد • فوري • محفظة إلكترونية</span>
+                </span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- 2. المحتوى الرئيسي -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex-1">
+
+        <!-- بانر ترحيبي سريع (Hero) -->
+        <section class="bg-gradient-to-l from-[#1e293b] via-[#2c3e50] to-[#b45309] rounded-3xl p-5 sm:p-8 text-white shadow-md flex flex-col lg:flex-row items-center justify-between gap-6 mb-6">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-1.5 bg-amber-500 text-slate-950 text-xs font-black px-3 py-1 rounded-full">
+                    <i class="fa-solid fa-bolt"></i> أسعار المصنع مباشرة بدون وسطاء
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black mt-3 leading-tight">
+                    ألواح خشب وأبواب مصفحة ومودرن.. <span class="text-amber-400">اطلبها أونلاين</span> في دقيقة!
+                </h2>
+                <p class="text-sm text-slate-200 mt-2 leading-relaxed">
+                    اختر السُمك أو المقاس، قارن الأسعار فوراً، واحصل على خصم جملة تلقائي عند طلب 10 قطع فأكثر، مع دفع إلكتروني آمن.
+                </p>
+                <div class="flex flex-wrap gap-2.5 mt-4">
+                    <button onclick="openCustomDoorModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-door-open"></i>
+                        <span>اطلب تفصيل باب بمقاسك</span>
+                    </button>
+                    <button onclick="setCategory('أبواب خشب')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs sm:text-sm transition">
+                        تصفح الأبواب الجاهزة
+                    </button>
+                </div>
+            </div>
+
+            <!-- شارات الثقة ووسائل الدفع -->
+            <div class="grid grid-cols-2 gap-3 w-full lg:w-auto shrink-0">
+                <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5 text-center">
+                    <i class="fa-solid fa-percent text-amber-400 text-xl mb-1"></i>
+                    <div class="text-xs font-black">خصم جملة فوري</div>
+                    <div class="text-[10px] text-slate-300">تلقائياً فوق 10 قطع</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5 text-center">
+                    <i class="fa-solid fa-credit-card text-emerald-400 text-xl mb-1"></i>
+                    <div class="text-xs font-black">دفع إلكتروني كامل</div>
+                    <div class="text-[10px] text-slate-300">فيزا • فوري • محفظة</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5 text-center">
+                    <i class="fa-solid fa-scissors text-orange-400 text-xl mb-1"></i>
+                    <div class="text-xs font-black">تفصيل وقص حسب الطلب</div>
+                    <div class="text-[10px] text-slate-300">دقة عالية بالتنفيذ</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5 text-center">
+                    <i class="fa-solid fa-truck text-sky-400 text-xl mb-1"></i>
+                    <div class="text-xs font-black">شحن سريع ومؤمّن</div>
+                    <div class="text-[10px] text-slate-300">لباب بيتك أو الورشة</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريط الفرز والنتائج -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm mb-5">
+            <div class="text-sm font-bold text-slate-700">
+                عرض <span id="results-count" class="text-amber-600 font-black">0</span> منتج في قسم:
+                <span id="results-cat-label" class="bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-lg text-xs font-extrabold">الكل</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+                <label class="font-bold text-slate-500">ترتيب حسب:</label>
+                <select id="sort-select" onchange="renderProducts()" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-slate-800 outline-none focus:border-amber-500">
+                    <option value="featured">الأكثر مبيعاً</option>
+                    <option value="price-asc">السعر: من الأقل للأعلى</option>
+                    <option value="price-desc">السعر: من الأعلى للأقل</option>
+                    <option value="rating">الأعلى تقييماً</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- شبكة المنتجات (أسلوب أمازون) -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 pb-10"></div>
+    </main>
+
+    <!-- 3. الفوتر -->
+    <footer class="bg-[#131921] text-slate-300 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+            <div>
+                <h4 class="text-white font-black text-base mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-amber-400"></i> خشبـك ماركت
+                </h4>
+                <p class="leading-relaxed text-slate-400">منصتك السريعة لشراء أجود أنواع الأخشاب، الألواح، والأبواب الخشبية الجاهزة والتفصيل بأسعار شفافة وتوصيل سريع.</p>
+            </div>
+            <div>
+                <h5 class="text-white font-bold mb-2">أقسام المتجر</h5>
+                <ul class="space-y-1.5 text-slate-400">
+                    <li><button onclick="setCategory('أبواب خشب')" class="hover:text-amber-400">أبواب شقق وغرف خشب</button></li>
+                    <li><button onclick="setCategory('MDF')" class="hover:text-amber-400">ألواح MDF وقشرة</button></li>
+                    <li><button onclick="setCategory('كونتر')" class="hover:text-amber-400">كونتر وأبلاكاش بحري</button></li>
+                    <li><button onclick="openCustomDoorModal()" class="hover:text-amber-400">خدمة تفصيل الأبواب</button></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="text-white font-bold mb-2">وسائل الدفع المتاحة</h5>
+                <div class="flex flex-wrap gap-2 text-lg text-slate-200 mt-2">
+                    <span class="bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-cc-visa text-blue-400 text-base"></i> Visa</span>
+                    <span class="bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-cc-mastercard text-orange-400 text-base"></i> MasterCard</span>
+                    <span class="bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-barcode text-amber-400"></i> فوري</span>
+                    <span class="bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-wallet text-emerald-400"></i> محفظة / InstaPay</span>
+                </div>
+            </div>
+            <div>
+                <h5 class="text-white font-bold mb-2">الدعم وخدمة العملاء</h5>
+                <p class="text-slate-400 mb-1"><i class="fa-solid fa-phone text-amber-400 ml-1"></i> 0100-000-0000</p>
+                <p class="text-slate-400"><i class="fa-solid fa-clock text-amber-400 ml-1"></i> يومياً من 9 صباحاً حتى 10 مساءً</p>
+            </div>
+        </div>
+        <div class="bg-[#0f141a] text-center py-3 text-[11px] text-slate-500 border-t border-slate-800">
+            © 2026 خشبك ماركت — نموذج أولي تفاعلي (النمط التجاري السريع)
+        </div>
+    </footer>
+
+    <!-- 4. سلة المشتريات الجانبية (Cart Drawer) -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCart()" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="absolute top-0 left-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col justify-between p-5">
+            <div>
+                <div class="flex items-center justify-between pb-4 border-b">
+                    <h3 class="text-lg font-black flex items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-amber-600"></i>
+                        <span>سلة الطلبات</span>
+                        <span id="cart-drawer-count" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">0</span>
+                    </h3>
+                    <button onclick="toggleCart()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div id="cart-items-list" class="mt-4 space-y-3 max-h-[58vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="border-t pt-4 space-y-3">
+                <div class="flex justify-between text-xs text-slate-500">
+                    <span>إجمالي عدد القطع والألواح:</span>
+                    <span id="cart-total-qty" class="font-bold text-slate-800">0 قطعة</span>
+                </div>
+                <div class="flex justify-between items-center text-lg font-black">
+                    <span>الإجمالي التقديري:</span>
+                    <span id="cart-total-price" class="text-amber-600">0 ج.م</span>
+                </div>
+                <button onclick="openCheckoutModal()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span>إتمام الدفع (فيزا / فوري / محفظة)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. نافذة تفاصيل المنتج -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeProductModal()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div id="product-modal-content" class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[92vh] overflow-y-auto"></div>
+    </div>
+
+    <!-- 6. نافذة تفصيل باب حسب المقاس -->
+    <div id="custom-door-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeCustomDoorModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[92vh] overflow-y-auto">
+            <div class="bg-[#131921] text-white p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black flex items-center gap-2">
+                        <i class="fa-solid fa-ruler-combined text-amber-400"></i>
+                        <span>فصّل بابك حسب مقاسك</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">احسب السعر الفوري وأضفه لسلة الطلبات مباشرة</p>
+                </div>
+                <button onclick="closeCustomDoorModal()" class="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="font-bold text-slate-600 block mb-1">نوع الباب:</label>
+                    <select id="cd-type" onchange="calcCustomDoor()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold outline-none focus:border-amber-500">
+                        <option value="4200">باب غرفة مودرن MDF قشرة طبيعية</option>
+                        <option value="7800">باب شقة مصفح خشب أرو عازل للصوت</option>
+                        <option value="6500">باب شقة خشب زان أحمر طبيعي</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">العرض (سم):</label>
+                        <input id="cd-width" type="number" value="90" min="70" max="150" oninput="calcCustomDoor()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-black outline-none">
+                    </div>
+                    <div>
+                        <label class="font-bold text-slate-600 block mb-1">الارتفاع (سم):</label>
+                        <input id="cd-height" type="number" value="210" min="180" max="260" oninput="calcCustomDoor()" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-black outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="font-bold text-slate-600 block mb-1">لون الدهان / التشطيب:</label>
+                    <select id="cd-finish" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold outline-none">
+                        <option value="سنديان طبيعي">سنديان طبيعي (Oak)</option>
+                        <option value="جوز تركي داكن">جوز تركي داكن (Walnut)</option>
+                        <option value="أبيض دوكو مط">أبيض دوكو مط</option>
+                    </select>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between">
+                    <span class="font-bold text-amber-900">السعر التقديري شامل الحلق والبرور:</span>
+                    <span id="cd-price-display" class="text-xl font-black text-amber-700">4,200 ج.م</span>
+                </div>
+
+                <button onclick="addCustomDoorToCart()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white font-black text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cart-plus"></i>
+                    <span>إضافة الباب المفصل للسلة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. بوابة الدفع الإلكتروني (فيزا، ماستركارد، فوري، محفظة إلكترونية) -->
+    <div id="checkout-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+        <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[92vh] overflow-y-auto">
+            <div class="bg-[#131921] text-white p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                        <span>بوابة الدفع الإلكتروني الآمنة</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">اختر وسيلة الدفع المناسبة لإتمام طلبك فوراً</p>
+                </div>
+                <button onclick="closeCheckoutModal()" class="p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between">
+                    <span class="text-sm font-bold text-amber-900">المبلغ المطلوب سداده:</span>
+                    <span id="checkout-amount-display" class="text-xl font-black text-amber-700">0 ج.م</span>
+                </div>
+
+                <!-- أزرار وسائل الدفع -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="selectPaymentMethod('card')" id="pay-tab-card" class="p-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white flex flex-col items-center gap-1 transition">
+                        <div class="flex gap-1 text-base"><i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i></div>
+                        <span class="text-[11px] font-bold">فيزا / ماستركارد</span>
+                    </button>
+                    <button onclick="selectPaymentMethod('fawry')" id="pay-tab-fawry" class="p-3 rounded-xl border-2 border-slate-200 text-slate-700 hover:border-amber-400 flex flex-col items-center gap-1 transition">
+                        <i class="fa-solid fa-barcode text-lg text-amber-500"></i>
+                        <span class="text-[11px] font-bold">دفع فوري</span>
+                    </button>
+                    <button onclick="selectPaymentMethod('wallet')" id="pay-tab-wallet" class="p-3 rounded-xl border-2 border-slate-200 text-slate-700 hover:border-emerald-400 flex flex-col items-center gap-1 transition">
+                        <i class="fa-solid fa-wallet text-lg text-emerald-600"></i>
+                        <span class="text-[11px] font-bold">محفظة إلكترونية</span>
+                    </button>
+                </div>
+
+                <!-- نموذج البطاقة -->
+                <div id="pay-form-card" class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <label class="text-xs font-bold text-slate-600 block mb-1">رقم البطاقة</label>
+                        <input type="text" maxlength="19" placeholder="4532 •••• •••• ••••" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold tracking-widest outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" maxlength="5" placeholder="MM/YY" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-center outline-none">
+                        <input type="password" maxlength="3" placeholder="CVV" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-center outline-none">
+                    </div>
+                </div>
+
+                <!-- نموذج فوري -->
+                <div id="pay-form-fawry" class="hidden space-y-2 bg-amber-50 p-4 rounded-2xl border border-amber-200 text-center">
+                    <i class="fa-solid fa-receipt text-3xl text-amber-600"></i>
+                    <p class="text-xs font-bold text-slate-700">استخدم كود فوري التالي للسداد من أي ماكينة خلال 24 ساعة:</p>
+                    <div class="bg-white border-2 border-dashed border-amber-400 rounded-xl py-2.5 text-lg font-black tracking-widest text-amber-900">9482 - 7710 - 339</div>
+                </div>
+
+                <!-- نموذج المحفظة -->
+                <div id="pay-form-wallet" class="hidden space-y-3 bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                    <p class="text-xs font-bold text-emerald-900">يدعم فودافون كاش، أورنج كاش، اتصالات كاش، وInstaPay.</p>
+                    <input type="tel" maxlength="11" placeholder="010 •••• ••••" class="w-full bg-white border border-emerald-300 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+                </div>
+
+                <button onclick="confirmPayment()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>تأكيد وسداد الطلب الآن</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. نافذة تتبع الطلب -->
+    <div id="track-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeTrackModal()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden z-10 p-5">
+            <div class="flex justify-between items-center pb-3 border-b">
+                <h3 class="font-black text-base flex items-center gap-2"><i class="fa-solid fa-truck-fast text-emerald-600"></i> تتبع حالة طلبك</h3>
+                <button onclick="closeTrackModal()" class="p-1.5 rounded-full hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="mt-4 space-y-3 text-xs">
+                <p class="text-slate-600">أدخل رقم الطلب لمتابعة حالة التجهيز أو التفصيل:</p>
+                <div class="flex gap-2">
+                    <input id="track-input" type="text" value="W-2026-884" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold outline-none">
+                    <button onclick="showToast('الطلب #W-2026-884 قيد التجهيز والتغليف حالياً')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">بحث</button>
+                </div>
+                <div class="mt-4 space-y-2.5 border-r-2 border-emerald-500 pr-3">
+                    <div><span class="font-black text-emerald-700">تم استلام الطلب</span> <span class="text-slate-400">— منذ ساعتين</span></div>
+                    <div><span class="font-black text-amber-600">جاري التجهيز / التفصيل</span> <span class="text-slate-400">— الآن</span></div>
+                    <div class="text-slate-400">خرج للتوصيل — قريباً</div>
+                    <div class="text-slate-400">تم التسليم</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- صندوق الإشعارات -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // 1. قاعدة بيانات المنتجات
+        // ==========================================
+        const productsData = [
+            {
+                id: 1,
+                name: "باب شقة خشب أرو مصفح (تفصيل حسب المقاس)",
+                category: "أبواب خشب",
+                origin: "تفصيل محلي فاخر",
+                dimensions: "90×210 / 100×220 سم",
+                thicknesses: [
+                    { size: "جاهز (90×210)", price: 7800 },
+                    { size: "تفصيل (100×220)", price: 9400 }
+                ],
+                selectedIdx: 0,
+                wholesaleDiscount: 0.08,
+                rating: 5.0,
+                reviews: 73,
+                stock: "متاح للتنفيذ",
+                badge: "الأكثر طلباً",
+                woodClass: "wood-oak",
+                uses: ["أبواب شقق رئيسية", "فلل وقصور", "عازل صوت وحرارة"],
+                description: "باب شقة مصفح بالكامل بقلب حديدي وعازل للصوت، متاح جاهز أو تفصيل بأي مقاس ولون دهان."
+            },
+            {
+                id: 2,
+                name: "باب غرفة مودرن MDF قشرة جوز تركي",
+                category: "أبواب خشب",
+                origin: "تفصيل وتجهيز",
+                dimensions: "80×210 / 90×210 سم",
+                thicknesses: [
+                    { size: "80×210 سم", price: 3650 },
+                    { size: "90×210 سم", price: 3950 },
+                    { size: "مقاس خاص", price: 4400 }
+                ],
+                selectedIdx: 1,
+                wholesaleDiscount: 0.10,
+                rating: 4.9,
+                reviews: 112,
+                stock: "متوفر الآن",
+                badge: "شامل الحلق",
+                woodClass: "wood-walnut",
+                uses: ["غرف النوم", "المكاتب", "الشقق المودرن"],
+                description: "تصميم مودرن أنيق يشمل الحلق والبرور والمفصلات الإيطالي، جاهز للتركيب الفوري."
+            },
+            {
+                id: 3,
+                name: "لوح MDF إسباني قشرة قرو طبيعي",
+                category: "MDF",
+                origin: "إسبانيا",
+                dimensions: "122 × 244 سم",
+                thicknesses: [
+                    { size: "6 مم", price: 680 },
+                    { size: "12 مم", price: 1120 },
+                    { size: "18 مم", price: 1450 }
+                ],
+                selectedIdx: 2,
+                wholesaleDiscount: 0.08,
+                rating: 4.9,
+                reviews: 128,
+                stock: "متوفر بالمخزن",
+                badge: "مقاوم للرطوبة",
+                woodClass: "wood-oak",
+                uses: ["مطابخ عصرية", "تجاليد حوائط", "غرف نوم"],
+                description: "لوح MDF عالي الكثافة مغطى بقشرة قرو طبيعية فاخرة، سهل التشكيل والدهان."
+            },
+            {
+                id: 4,
+                name: "كونتر جود وود إندونيسي مضغوط",
+                category: "كونتر",
+                origin: "إندونيسيا",
+                dimensions: "122 × 244 سم",
+                thicknesses: [
+                    { size: "12 مم", price: 1290 },
+                    { size: "18 مم", price: 1680 }
+                ],
+                selectedIdx: 1,
+                wholesaleDiscount: 0.10,
+                rating: 5.0,
+                reviews: 215,
+                stock: "متوفر بالمخزن",
+                badge: "اختيار النجارين",
+                woodClass: "wood-walnut",
+                uses: ["دواخل المطابخ", "دواليب الملابس", "المكتبات"],
+                description: "قلب خشبي طبيعي متماسك يتحمل المسامير والمفصلات الثقيلة بكفاءة عالية جداً."
+            },
+            {
+                id: 5,
+                name: "خشب زان أحمر مبخر روماني",
+                category: "أخشاب طبيعية",
+                origin: "رومانيا",
+                dimensions: "أطوال 210 - 300 سم",
+                thicknesses: [
+                    { size: "بوصة (2.5 سم)", price: 2150 },
+                    { size: "بوصتين (5 سم)", price: 4100 }
+                ],
+                selectedIdx: 1,
+                wholesaleDiscount: 0.07,
+                rating: 4.8,
+                reviews: 94,
+                stock: "متوفر بالمخزن",
+                badge: "درجة أولى",
+                woodClass: "wood-beech",
+                uses: ["كراسي وطاولات", "أثاث مودرن", "أبواب رئيسية"],
+                description: "خشب زان مجفف صناعياً بدرجة رطوبة مثالية لضمان عدم الالتواء مع مرور الزمن."
+            },
+            {
+                id: 6,
+                name: "أبلاكاش بحري مقاوم للماء (Marine)",
+                category: "كونتر",
+                origin: "ماليزيا",
+                dimensions: "122 × 244 سم",
+                thicknesses: [
+                    { size: "9 مم", price: 980 },
+                    { size: "18 مم", price: 1890 }
+                ],
+                selectedIdx: 1,
+                wholesaleDiscount: 0.09,
+                rating: 4.9,
+                reviews: 64,
+                stock: "متوفر بالمخزن",
+                badge: "ضد الماء",
+                woodClass: "wood-marine",
+                uses: ["أحواض الحمامات", "المطابخ", "الأعمال الخارجية"],
+                description: "معالج بغراء الفينول المقاوم للماء والرطوبة العالية."
+            },
+            {
+                id: 7,
+                name: "خشب سويدي (موسكي) فنلندي",
+                category: "أخشاب طبيعية",
+                origin: "فنلندا",
+                dimensions: "أطوال 300 - 400 سم",
+                thicknesses: [
+                    { size: "2.5 × 10 سم", price: 540 },
+                    { size: "5 × 10 سم", price: 1050 }
+                ],
+                selectedIdx: 0,
+                wholesaleDiscount: 0.06,
+                rating: 4.7,
+                reviews: 82,
+                stock: "كمية محدودة",
+                badge: "سعر اقتصادي",
+                woodClass: "wood-pine",
+                uses: ["البرجولات", "الأعمال الإنشائية", "النجارة العامة"],
+                description: "خشب سويدي خفيف الوزن وسهل القطع والتثبيت لأعمال الديكور."
+            },
+            {
+                id: 8,
+                name: "لوح MDF سادة جاهز للدهان (دوكو)",
+                category: "MDF",
+                origin: "مصر / إسبانيا",
+                dimensions: "122 × 244 سم",
+                thicknesses: [
+                    { size: "3 مم", price: 320 },
+                    { size: "12 مم", price: 840 },
+                    { size: "18 مم", price: 1150 }
+                ],
+                selectedIdx: 2,
+                wholesaleDiscount: 0.10,
+                rating: 4.6,
+                reviews: 150,
+                stock: "متوفر بالمخزن",
+                badge: "توصيل سريع",
+                woodClass: "wood-mdf",
+                uses: ["حفر CNC", "دهانات دوكو", "ديكورات أسقف"],
+                description: "سطح ناعم ومستوٍ تماماً يقلل استهلاك الدهان ويعطي نتيجة احترافية."
+            }
+        ];
+
+        // ==========================================
+        // 2. الحالة العامة (State)
+        // ==========================================
+        const categories = ['الكل', 'أبواب خشب', 'MDF', 'كونتر', 'أخشاب طبيعية'];
+        let selectedCategory = 'الكل';
+        let searchQuery = '';
+        let currentPaymentMethod = 'card';
+        let cart = [
+            { id: 'p-1-0', name: productsData[0].name, variant: productsData[0].thicknesses[0].size, price: productsData[0].thicknesses[0].price, qty: 1, woodClass: productsData[0].woodClass, discount: 0.08 }
+        ];
+
+        // ==========================================
+        // 3. دوال العرض والتفاعل
+        // ==========================================
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const el = document.createElement('div');
+            const border = type === 'success' ? 'border-emerald-500' : 'border-amber-400';
+            el.className = `bg-slate-900 text-white border-r-4 ${border} px-4 py-3 rounded-xl shadow-2xl text-xs font-bold flex items-center gap-2 fade-in pointer-events-auto`;
+            el.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${msg}</span>`;
+            box.appendChild(el);
+            setTimeout(() => { el.remove(); }, 2800);
+        }
+
+        function renderCategoryPills() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = categories.map(c => `
+                <button onclick="setCategory('${c}')" class="px-3 py-1 rounded-lg transition ${selectedCategory === c ? 'bg-amber-500 text-slate-950 font-black' : 'hover:bg-slate-700 text-slate-200'}">
+                    ${c}
+                </button>
+            `).join('');
+            document.getElementById('header-cat-select').value = selectedCategory;
+            document.getElementById('results-cat-label').textContent = selectedCategory;
+        }
+
+        function setCategory(cat) {
+            selectedCategory = cat;
+            renderCategoryPills();
+            renderProducts();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim();
+            renderProducts();
+        }
+
+        function resetFilters() {
+            selectedCategory = 'الكل';
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('sort-select').value = 'featured';
+            renderCategoryPills();
+            renderProducts();
+        }
+
+        function selectVariant(prodId, idx) {
+            const p = productsData.find(x => x.id === prodId);
+            if (p) {
+                p.selectedIdx = idx;
+                renderProducts();
+            }
+        }
+
+        function renderProducts() {
+            let list = productsData.filter(p => {
+                const matchCat = selectedCategory === 'الكل' || p.category === selectedCategory;
+                const matchSearch = !searchQuery || p.name.includes(searchQuery) || p.category.includes(searchQuery) || p.origin.includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            const sortVal = document.getElementById('sort-select').value;
+            if (sortVal === 'price-asc') list.sort((a, b) => a.thicknesses[a.selectedIdx].price - b.thicknesses[b.selectedIdx].price);
+            if (sortVal === 'price-desc') list.sort((a, b) => b.thicknesses[b.selectedIdx].price - a.thicknesses[a.selectedIdx].price);
+            if (sortVal === 'rating') list.sort((a, b) => b.rating - a.rating);
+
+            document.getElementById('results-count').textContent = list.length;
+            const grid = document.getElementById('products-grid');
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-14 bg-white rounded-3xl border border-slate-200">
+                    <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-2"></i>
+                    <p class="font-bold text-slate-600">لا توجد منتجات مطابقة لبحثك حالياً</p>
+                    <button onclick="resetFilters()" class="mt-3 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">عرض كل المنتجات</button>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(p => {
+                const v = p.thicknesses[p.selectedIdx];
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200/90 card-hover flex flex-col justify-between overflow-hidden group">
+                    <div>
+                        <div onclick="openProductModal(${p.id})" class="h-44 ${p.woodClass} relative cursor-pointer p-3.5 flex flex-col justify-between overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15"></div>
+                            <div class="relative z-10 flex justify-between items-start">
+                                <span class="bg-rose-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">${p.badge}</span>
+                                <span class="bg-white/95 text-slate-900 text-[10px] font-bold px-2 py-0.5 rounded-full">${p.origin}</span>
+                            </div>
+                            <span class="relative z-10 self-end bg-slate-950/80 text-white text-[10px] font-bold px-2.5 py-1 rounded-full opacity-0 group-hover:opacity-100 transition">
+                                <i class="fa-solid fa-eye text-amber-400 ml-1"></i>معاينة
+                            </span>
+                        </div>
+
+                        <div class="p-3.5">
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="font-bold text-amber-700">${p.category}</span>
+                                <span class="text-amber-500 font-bold"><i class="fa-solid fa-star"></i> ${p.rating} <span class="text-slate-400">(${p.reviews})</span></span>
+                            </div>
+                            <h3 onclick="openProductModal(${p.id})" class="text-sm font-extrabold text-slate-900 hover:text-amber-700 cursor-pointer line-clamp-2 min-h-[2.5rem]">${p.name}</h3>
+                            <p class="text-[11px] text-slate-500 mt-1">المقاس: ${p.dimensions}</p>
+
+                            <div class="mt-2.5 flex flex-wrap gap-1">
+                                ${p.thicknesses.map((t, idx) => `
+                                    <button onclick="selectVariant(${p.id}, ${idx})" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${p.selectedIdx === idx ? 'border-amber-600 bg-amber-50 text-amber-900' : 'border-slate-200 text-slate-600 hover:border-slate-400'}">
+                                        ${t.size}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 pt-0">
+                        <div class="flex items-baseline justify-between border-t pt-2.5 mb-2.5">
+                            <div>
+                                <span class="text-xl font-black text-slate-900">${v.price.toLocaleString()}</span>
+                                <span class="text-[11px] font-bold text-slate-500">ج.م</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${p.stock}</span>
+                        </div>
+                        <button onclick="addProductToCart(${p.id})" class="w-full py-2.5 rounded-full bg-[#ffd814] hover:bg-[#f7ca00] text-slate-950 font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-cart-plus"></i>
+                            <span>أضف إلى السلة</span>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // 4. إدارة السلة
+        // ==========================================
+        function addProductToCart(prodId) {
+            const p = productsData.find(x => x.id === prodId);
+            if (!p) return;
+            const v = p.thicknesses[p.selectedIdx];
+            const key = `p-${p.id}-${p.selectedIdx}`;
+            const existing = cart.find(i => i.id === key);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: key, name: p.name, variant: v.size, price: v.price, qty: 1, woodClass: p.woodClass, discount: p.wholesaleDiscount });
+            }
+            updateCartUI();
+            showToast(`تمت إضافة "${p.name}" للسلة`);
+        }
+
+        function updateCartQty(idx, delta) {
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+            let totalPrice = 0;
+            const listEl = document.getElementById('cart-items-list');
+
+            if (cart.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-12 text-slate-400">
+                    <i class="fa-solid fa-cart-arrow-down text-4xl mb-2"></i>
+                    <p class="font-bold text-sm">السلة فارغة حالياً</p>
+                </div>`;
+            } else {
+                listEl.innerHTML = cart.map((item, idx) => {
+                    const isBulk = item.qty >= 10;
+                    const unit = isBulk ? Math.round(item.price * (1 - item.discount)) : item.price;
+                    const sub = unit * item.qty;
+                    totalPrice += sub;
+                    return `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="w-12 h-12 rounded-xl ${item.woodClass} shrink-0 shadow-inner"></div>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-extrabold text-slate-900 truncate">${item.name}</h4>
+                            <p class="text-[11px] text-slate-500">${item.variant}</p>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-xs font-black text-amber-700">${sub.toLocaleString()} ج.م</span>
+                                ${isBulk ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">سعر جملة</span>' : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-white border rounded-xl p-1">
+                            <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-amber-100 font-bold text-xs">+</button>
+                            <span class="text-xs font-black w-4 text-center">${item.qty}</span>
+                            <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-red-100 font-bold text-xs">-</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            document.getElementById('header-cart-badge').textContent = totalQty;
+            document.getElementById('cart-drawer-count').textContent = totalQty;
+            document.getElementById('cart-total-qty').textContent = `${totalQty} قطعة / لوح`;
+            document.getElementById('cart-total-price').textContent = `${totalPrice.toLocaleString()} ج.م`;
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('hidden');
+            updateCartUI();
+        }
+
+        // ==========================================
+        // 5. نوافذ التفاصيل، التفصيل، الدفع، والتتبع
+        // ==========================================
+        function openProductModal(id) {
+            const p = productsData.find(x => x.id === id);
+            if (!p) return;
+            const v = p.thicknesses[p.selectedIdx];
+            const modal = document.getElementById('product-modal');
+            document.getElementById('product-modal-content').innerHTML = `
+                <div class="p-6">
+                    <div class="flex justify-between items-start gap-4 mb-4">
+                        <div>
+                            <span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">${p.category} • ${p.origin}</span>
+                            <h3 class="text-xl font-black text-slate-900 mt-2">${p.name}</h3>
+                        </div>
+                        <button onclick="closeProductModal()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="h-48 rounded-2xl ${p.woodClass} shadow-inner flex items-end p-3">
+                            <span class="bg-black/60 text-white text-[11px] px-2.5 py-1 rounded-lg font-bold">معاينة تعريق الخامة</span>
+                        </div>
+                        <div class="flex flex-col justify-between space-y-3">
+                            <p class="text-xs text-slate-600 leading-relaxed">${p.description}</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${p.uses.map(u => `<span class="text-[11px] bg-slate-100 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-check text-emerald-600 ml-1"></i>${u}</span>`).join('')}
+                            </div>
+                            <div class="border-t pt-3 flex items-center justify-between">
+                                <span class="text-2xl font-black text-amber-600">${v.price.toLocaleString()} ج.م</span>
+                                <button onclick="addProductToCart(${p.id}); closeProductModal();" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white text-xs font-bold transition">أضف للسلة</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeProductModal() {
+            const m = document.getElementById('product-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function openCustomDoorModal() {
+            calcCustomDoor();
+            const m = document.getElementById('custom-door-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeCustomDoorModal() {
+            const m = document.getElementById('custom-door-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function calcCustomDoor() {
+            const base = parseInt(document.getElementById('cd-type').value);
+            const w = parseInt(document.getElementById('cd-width').value || 90);
+            const h = parseInt(document.getElementById('cd-height').value || 210);
+            const extra = Math.max(0, (w - 90) * 35) + Math.max(0, (h - 210) * 20);
+            document.getElementById('cd-price-display').textContent = `${(base + extra).toLocaleString()} ج.م`;
+            return base + extra;
+        }
+        function addCustomDoorToCart() {
+            const sel = document.getElementById('cd-type');
+            const name = sel.options[sel.selectedIndex].text + ' (تفصيل)';
+            const w = document.getElementById('cd-width').value;
+            const h = document.getElementById('cd-height').value;
+            const finish = document.getElementById('cd-finish').value;
+            const price = calcCustomDoor();
+            cart.push({ id: `custom-${Date.now()}`, name, variant: `${w}×${h} سم • ${finish}`, price, qty: 1, woodClass: 'wood-oak', discount: 0.05 });
+            updateCartUI();
+            closeCustomDoorModal();
+            showToast('تمت إضافة الباب المفصل للسلة بنجاح');
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) {
+                showToast('أضف منتجات للسلة أولاً لإتمام الدفع', 'warn');
+                return;
+            }
+            document.getElementById('checkout-amount-display').textContent = document.getElementById('cart-total-price').textContent;
+            document.getElementById('cart-drawer').classList.add('hidden');
+            const m = document.getElementById('checkout-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeCheckoutModal() {
+            const m = document.getElementById('checkout-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function selectPaymentMethod(method) {
+            currentPaymentMethod = method;
+            ['card', 'fawry', 'wallet'].forEach(m => {
+                const tab = document.getElementById(`pay-tab-${m}`);
+                const form = document.getElementById(`pay-form-${m}`);
+                if (m === method) {
+                    tab.className = 'p-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white flex flex-col items-center gap-1 transition';
+                    form.classList.remove('hidden');
+                } else {
+                    tab.className = 'p-3 rounded-xl border-2 border-slate-200 text-slate-700 hover:border-amber-400 flex flex-col items-center gap-1 transition';
+                    form.classList.add('hidden');
+                }
+            });
+        }
+        function confirmPayment() {
+            const names = { card: 'الفيزا / ماستركارد', fawry: 'كود فوري (9482-7710-339)', wallet: 'المحفظة الإلكترونية' };
+            closeCheckoutModal();
+            showToast(`تم تأكيد الطلب بنجاح عبر ${names[currentPaymentMethod]}!`);
+            cart = [];
+            updateCartUI();
+        }
+
+        function openTrackModal() {
+            const m = document.getElementById('track-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeTrackModal() {
+            const m = document.getElementById('track-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // تشغيل أولي
+        window.onload = function() {
+            renderCategoryPills();
+            renderProducts();
+            updateCartUI();
+        };
+    </script>
+</body>
+</html>
